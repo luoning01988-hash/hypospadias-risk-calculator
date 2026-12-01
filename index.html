@@ -14,11 +14,9 @@
    PICTURE: the live risk figure with a ruled risk scale, and an icon array of 100 children with the expected number highlighted.
    COLOUR and TYPE: deep prussian band #0b3a5c, white card, prussian reading, green / amber / carmine only for the three risk groups; Literata figures, Inter text.
    LAYOUT: band header; two-column calculator (inputs | result) that stacks below 860px; interpretation, model details and citation below. */
-:root{color-scheme:light dark;
---bg:light-dark(#f3f5f8,#0d1117);--card:light-dark(#ffffff,#151b23);--ink:light-dark(#111827,#e6e9ef);--mute:light-dark(#5b6474,#9aa4b2);
---line:light-dark(#dde2ea,#2a323d);--soft:light-dark(#eef2f7,#1b2330);--band:light-dark(#0b3a5c,#0a2840);
---pr:light-dark(#0b5394,#7db4ea);--lo:light-dark(#1f7a52,#5cc98f);--mid:light-dark(#b07800,#e5b544);--hi:light-dark(#b3131f,#ff6b74);--dot:light-dark(#d5dbe4,#2c3540)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f3f5f8;--card:#ffffff;--ink:#111827;--mute:#5b6474;--line:#dde2ea;--soft:#eef2f7;--band:#0b3a5c;--pr:#0b5394;--lo:#1f7a52;--mid:#b07800;--hi:#b3131f;--dot:#d5dbe4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1117;--card:#151b23;--ink:#e6e9ef;--mute:#9aa4b2;--line:#2a323d;--soft:#1b2330;--band:#0a2840;--pr:#7db4ea;--lo:#5cc98f;--mid:#e5b544;--hi:#ff6b74;--dot:#2c3540}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1117;--card:#151b23;--ink:#e6e9ef;--mute:#9aa4b2;--line:#2a323d;--soft:#1b2330;--band:#0a2840;--pr:#7db4ea;--lo:#5cc98f;--mid:#e5b544;--hi:#ff6b74;--dot:#2c3540}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
@@ -39,7 +37,7 @@ legend{font-weight:600;margin-bottom:8px;padding:0;font-size:15px}
 .seg label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:6px 8px;cursor:pointer;border-inline-start:1px solid var(--line);font-size:15px;line-height:1.2;transition:background .15s}
 .seg label:first-child{border-inline-start:0}
 .seg input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
-.seg label:has(input:checked){background:var(--pr);color:#fff;font-weight:600}
+.seg label:has(input:checked),.seg label.sel{background:var(--pr);color:#fff;font-weight:600}
 .seg label:has(input:focus-visible){outline:3px solid var(--pr);outline-offset:-3px}
 .hint{color:var(--mute);font-size:13px;margin-top:6px;line-height:1.45}
 .len{display:flex;gap:12px;align-items:center}
@@ -230,6 +228,7 @@ function calc(){
   [...$("ia").children].forEach((d,i)=>{d.style.fill=i<n?gi.c:"var(--dot)"});
   $("iatext").innerHTML=`Of 100 children with this profile, about <b>${n}</b> would be expected to need intervention for a late complication within five years, and about <b>${100-n}</b> would not.`;
   $("lw").hidden=L>=1&&L<=6;
+  f.querySelectorAll(".seg label").forEach(l=>l.classList.toggle("sel",l.querySelector("input").checked));
   [...$("rec").children].forEach((li,i)=>li.classList.toggle("on",i===g));
   const rows=[["Meatal location: "+M[m],m===1?"1.60":m===2?"3.25":"1 (ref)",p[0]],["Curvature "+(c?"≥30°":"<30°"),c?"1.67":"1 (ref)",p[1]],["Defect length up to 3 cm","1.11 per cm",p[2]],["Defect length beyond 3 cm","1.35 per cm",p[3]],["Early healing abnormality: "+(h?"yes":"no"),h?"1.55":"1 (ref)",p[4]]];
   const fmt=v=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(3);
