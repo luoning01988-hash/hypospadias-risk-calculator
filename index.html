@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hypospadias late-risk calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm, exact — a bedside tool, not a poster.
+   IDEA: a printed nomogram card from a clinic drawer: inputs on the left, the reading on a ruled scale at right.
+   PICTURE: the live five-year risk, set large, above a ruled risk scale with the 3% and 15% cut-points.
+   COLOUR and TYPE: white card, ink #10131a, prussian #0b4f8a for the reading, carmine #c1121f only for high risk; Literata for figures, Inter for controls.
+   LAYOUT: two columns (inputs | reading) that stack below 760px; method note and equation underneath. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e7e9ee);--mute:light-dark(#5b6170,#a3a9b6);
+--line:light-dark(#dfe2e8,#2a2f3a);--card:light-dark(#f6f7f9,#161a22);
+--pr:light-dark(#0b4f8a,#7fb3e6);--lo:light-dark(#2e7d5b,#6fcf9f);--mid:light-dark(#b8860b,#e2b84d);--hi:light-dark(#c1121f,#ff6b74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1180px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px}
+h1{font:600 clamp(26px,3.4vw,40px)/1.08 Literata,Georgia,serif;margin:0;text-wrap:balance}
+.sub{color:var(--mute);margin:6px 0 0;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);margin-top:28px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend{font-weight:600;margin-bottom:8px;padding:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px 8px;cursor:pointer;border-inline-start:1px solid var(--line);font-size:15px;line-height:1.25}
+.seg label:first-child{border-inline-start:0}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg label:has(input:checked){background:var(--pr);color:#fff}
+.seg label:has(input:focus-visible){outline:3px solid var(--pr);outline-offset:-3px}
+.hint{color:var(--mute);font-size:13px;margin-top:6px}
+.len{display:flex;gap:14px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--pr);height:44px}
+input[type=number]{width:92px;font:16px Inter;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=number]:focus-visible{outline:3px solid var(--pr)}
+.warn{color:var(--hi);font-size:13px;margin-top:6px}
+.reading{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,3vw,32px)}
+.k{color:var(--mute);font-size:14px}
+.big{font:600 clamp(56px,9vw,96px)/1 Literata,Georgia,serif;color:var(--pr);margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.grp{display:inline-block;font-weight:600;padding:4px 12px;border-radius:999px;color:#fff;font-size:15px}
+.scale{position:relative;height:54px;margin:28px 0 8px}
+.track{position:absolute;left:0;right:0;top:14px;height:12px;border-radius:6px;overflow:hidden;display:flex}
+.track i{display:block;height:100%}
+.tick{position:absolute;top:6px;height:28px;border-left:2px solid var(--ink)}
+.tick span{position:absolute;top:30px;transform:translateX(-50%);font-size:13px;color:var(--mute);white-space:nowrap}
+.mark{position:absolute;top:0;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:12px solid var(--ink);transform:translateX(-8px);transition:left .25s}
+@media(prefers-reduced-motion:reduce){.mark{transition:none}}
+.cmp{margin-top:22px;display:grid;gap:6px;font-size:14px}
+.cmp div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:6px}
+.cmp b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mean{margin-top:18px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{border-top:1px solid var(--line);margin-top:8px}
+.note h2{font:600 22px/1.2 Literata,Georgia,serif;margin:0 0 10px}
+.note p,.note li{max-width:75ch;color:var(--ink)}
+.eq{font:15px/1.6 "Literata",Georgia,serif;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto}
+.small{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main class="band">
+<header>
+  <div>
+    <h1 data-t="title">Five-year late-complication risk after a normal three-year assessment</h1>
+    <p class="sub" data-t="sub">For children with no previous clinically significant failure and no active complication three years after primary hypospadias repair.</p>
+  </div>
+</header>
+
+<div class="grid">
+<form id="f" autocomplete="off">
+  <fieldset><legend data-t="meatus">Preoperative meatal location</legend>
+    <div class="seg">
+      <label><input type="radio" name="m" value="0" checked><span data-t="distal">Distal</span></label>
+      <label><input type="radio" name="m" value="1"><span data-t="midshaft">Midshaft</span></label>
+      <label><input type="radio" name="m" value="2"><span data-t="proximal">Proximal</span></label>
+    </div>
+    <div class="hint" data-t="meatusHint">Recorded before degloving. Proximal: proximal shaft, penoscrotal, scrotal, or perineal.</div>
+  </fieldset>
+  <fieldset><legend data-t="curv">Ventral curvature after degloving</legend>
+    <div class="seg two">
+      <label><input type="radio" name="c" value="0" checked><span>&lt;30°</span></label>
+      <label><input type="radio" name="c" value="1"><span>≥30°</span></label>
+    </div>
+  </fieldset>
+  <fieldset><legend data-t="len">Urethral-defect length after straightening (cm)</legend>
+    <div class="len">
+      <input type="range" id="lr" min="1" max="6" step="0.1" value="2" aria-label="Urethral-defect length">
+      <input type="number" id="ln" min="0.5" max="8" step="0.1" value="2" aria-label="Urethral-defect length, cm">
+    </div>
+    <div class="warn" id="lw" hidden data-t="lenWarn">Outside 1–6 cm the estimate is an extrapolation; interpret with caution.</div>
+  </fieldset>
+  <fieldset><legend data-t="heal">Early minor healing abnormality (≤30 days)</legend>
+    <div class="seg two">
+      <label><input type="radio" name="h" value="0" checked><span data-t="no">No</span></label>
+      <label><input type="radio" name="h" value="1"><span data-t="yes">Yes</span></label>
+    </div>
+    <div class="hint" data-t="healHint">Limited wound-edge separation, superficial infection managed without surgery, or localized ischemic change not meeting failure criteria.</div>
+  </fieldset>
+</form>
+
+<section class="reading" aria-live="polite">
+  <div class="k" data-t="riskLabel">Predicted five-year risk (postoperative years 3–8)</div>
+  <div class="big" id="risk">1.8%</div>
+  <span class="grp" id="grp">Low risk</span>
+  <div class="scale" aria-hidden="true">
+    <div class="track"><i style="width:10%;background:var(--lo)"></i><i style="width:40%;background:var(--mid)"></i><i style="width:50%;background:var(--hi)"></i></div>
+    <div class="tick" style="left:10%"><span>3%</span></div>
+    <div class="tick" style="left:50%"><span>15%</span></div>
+    <div class="mark" id="mk"></div>
+  </div>
+  <div class="small" data-t="scaleNote">Scale is linear to 15% and compressed above it (15–45%).</div>
+  <div class="cmp">
+    <div><span data-t="obsLabel">Observed five-year risk in this group, external validation</span><b id="obs">1.7%</b></div>
+    <div><span data-t="shareLabel">Share of external cohort in this group</span><b id="share">36.7%</b></div>
+  </div>
+  <p class="mean" id="mean"></p>
+</section>
+</div>
+</main>
+
+<section class="band note">
+  <h2 data-t="howTitle">How the estimate is calculated</h2>
+  <div class="eq">LP = 0.4700·midshaft + 1.1787·proximal + 0.5128·(curvature ≥30°) + 0.1044·(min(L,3) − 2) + 0.3001·max(L − 3, 0) + 0.4383·(early healing abnormality)<br>Risk = 1 − 0.982<sup>exp(LP)</sup></div>
+  <table><thead><tr><th data-t="term">Term</th><th class="n" data-t="contrib">Contribution to LP</th></tr></thead><tbody id="tb"></tbody></table>
+  <ul>
+    <li data-t="u1">Use only at the three-year visit for a child who is clinically well; children with symptoms or abnormalities need diagnostic evaluation, not a risk estimate.</li>
+    <li data-t="u2">The outcome is a first unplanned hypospadias-related procedure or an objectively confirmed complication meeting intervention criteria within five years of the landmark.</li>
+    <li data-t="u3">Risk groups: low &lt;3%, intermediate 3%–15%, high &gt;15%. A low estimate does not replace symptom education or review around puberty.</li>
+  </ul>
+  <p class="small" data-t="disc">Research tool accompanying a manuscript under review; developed in one center and validated in two external centers. Not a substitute for clinical judgment.</p>
+</section>
+
+<script>
+{
+const B={m1:0.4700,m2:1.1787,c:0.5128,l1:0.1044,l2:0.3001,h:0.4383},S0=0.982;
+const T={en:{title:"Five-year late-complication risk after a normal three-year assessment",sub:"For children with no previous clinically significant failure and no active complication three years after primary hypospadias repair.",meatus:"Preoperative meatal location",distal:"Distal",midshaft:"Midshaft",proximal:"Proximal",meatusHint:"Recorded before degloving. Proximal: proximal shaft, penoscrotal, scrotal, or perineal.",curv:"Ventral curvature after degloving",len:"Urethral-defect length after straightening (cm)",lenWarn:"Outside 1–6 cm the estimate is an extrapolation; interpret with caution.",heal:"Early minor healing abnormality (≤30 days)",no:"No",yes:"Yes",healHint:"Limited wound-edge separation, superficial infection managed without surgery, or localized ischemic change not meeting failure criteria.",riskLabel:"Predicted five-year risk (postoperative years 3–8)",scaleNote:"Scale is linear to 15% and compressed above it (15–45%).",obsLabel:"Observed five-year risk in this group, external validation",shareLabel:"Share of external cohort in this group",howTitle:"How the estimate is calculated",term:"Term",contrib:"Contribution to LP",u1:"Use only at the three-year visit for a child who is clinically well; children with symptoms or abnormalities need diagnostic evaluation, not a risk estimate.",u2:"The outcome is a first unplanned hypospadias-related procedure or an objectively confirmed complication meeting intervention criteria within five years of the landmark.",u3:"Risk groups: low <3%, intermediate 3%–15%, high >15%. A low estimate does not replace symptom education or review around puberty.",disc:"Research tool accompanying a manuscript under review; developed in one center and validated in two external centers. Not a substitute for clinical judgment.",grp:["Low risk","Intermediate risk","High risk"],mean:n=>`About ${n} in 100 such children would be expected to need intervention for a late complication within the next five years.`,rows:["Meatal location","Curvature ≥30°","Defect length up to 3 cm","Defect length beyond 3 cm","Early healing abnormality","Linear predictor (LP)"]}};
+const OBS=[["1.7%","36.7%"],["4.4%","42.6%"],["38.5%","20.7%"]],COL=["var(--lo)","var(--mid)","var(--hi)"];
+const lang="en";
+const $=id=>document.getElementById(id),f=$("f");
+function pos(r){return r<=15?r/15*50:50+Math.min(r-15,30)/30*50}
+function calc(){
+  const m=+f.m.value,c=+f.c.value,h=+f.h.value,L=+$("ln").value||0;
+  const parts=[m===1?B.m1:m===2?B.m2:0,B.c*c,B.l1*(Math.min(L,3)-2),B.l2*Math.max(L-3,0),B.h*h];
+  const lp=parts.reduce((a,b)=>a+b,0),r=(1-Math.pow(S0,Math.exp(lp)))*100;
+  const g=r<3?0:r<=15?1:2,t=T[lang];
+  $("risk").textContent=(r<10?r.toFixed(1):r.toFixed(0))+"%";
+  $("grp").textContent=t.grp[g];$("grp").style.background=COL[g];
+  $("risk").style.color=g===2?"var(--hi)":"var(--pr)";
+  $("mk").style.left=pos(r)+"%";
+  $("obs").textContent=OBS[g][0];$("share").textContent=OBS[g][1];
+  $("mean").textContent=t.mean(Math.max(1,Math.round(r)));
+  $("lw").hidden=L>=1&&L<=6;
+  const vals=[...parts,lp];
+  $("tb").innerHTML=t.rows.map((n,i)=>`<tr><td>${n}</td><td class="n">${vals[i]>=0&&i<5?"+":""}${vals[i].toFixed(3).replace("-","−")}</td></tr>`).join("");
+  try{localStorage.setItem("hypoCalc",JSON.stringify({m,c,h,L}))}catch(e){}
+}
+$("lr").addEventListener("input",e=>{$("ln").value=e.target.value;calc()});
+$("ln").addEventListener("input",e=>{const v=+e.target.value;if(v>=1&&v<=6)$("lr").value=v;calc()});
+f.addEventListener("change",calc);f.addEventListener("submit",e=>e.preventDefault());
+try{const s=JSON.parse(localStorage.getItem("hypoCalc")||"null");
+  if(s){f.m.value=s.m;f.c.value=s.c;f.h.value=s.h;$("ln").value=s.L;if(s.L>=1&&s.L<=6)$("lr").value=s.L}}catch(e){}
+calc();
+}
+</script>
+</body>
+</html>
